@@ -7,14 +7,31 @@ deck = deck.create_deck()
 
 game = Playing_Board(0, deck)
 player = Player(100)
-valid = False
 
-game.playing_interface()
 
-while not valid:
-    try:
-        player.Player_turn()
-        valid = True
-    except ValueError as e:
-        valid = False
-        print(e)
+
+
+def main():
+    game.deal_hole_cards(player)
+    game.playing_interface()
+    for i in range(0, 3):
+        valid_choice = False
+
+        while not valid_choice:
+            try:
+                player.Player_turn()
+                valid_choice = True
+            except ValueError as e:
+                valid_choice = False
+                print(e)
+
+        if i == 0:
+            game.flop()
+        elif i == 1:
+            game.turn()
+        elif i == 2:
+            game.river()
+
+
+
+main()
