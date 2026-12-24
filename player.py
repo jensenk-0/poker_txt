@@ -1,14 +1,13 @@
-from typing_extensions import List
+
 
 from cards import Card
 
 class Player:
     def __init__(self, money: int) -> None:
         self.money: int = money
-        self.hole_cards: List[Card] = []
+        self.hole_cards: list[Card] = []
 
-    def Player_turn(self) -> str:
-
+    def turn(self) -> str:
         print(f"Hole cards: ")
         self.print_hole_cards()
         print("\n")
