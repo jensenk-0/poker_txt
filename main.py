@@ -6,7 +6,7 @@ from deck import Deck
 deck = Deck()
 deck.create_deck()
 
-game = Playing_Board(0, deck.deck)
+game = Playing_Board(deck.deck)
 player = Player(100)
 players = [player]
 
@@ -16,21 +16,26 @@ def main():
     game.flop()
     game.turn()
     game.river()
-    game.board= [Card("King", "Hearts"), Card("2", "Hearts"), Card("Ace", "Hearts"), Card("8", "Spades"), Card("4", "Hearts")]
-    player.hole_cards = [Card("Queen", "Hearts"), Card("3", "Hearts")]
+    game.board= [Card("4", "Hearts"), Card("5", "Spades"), Card("Ace", "Hearts"), Card("8", "Spades"), Card("Jack", "Hearts")]
+    player.hole_cards = [Card("3", "Diamonds"), Card("2", "Hearts")]
+    game.playing_interface()
     player.turn()
+    cards = game.sort_cards(player.hole_cards,ace_low=True)
+    hand = game.straight(cards, ace_low=True)
 
-    cards = game.sort_cards(player.hole_cards)
-
-    for card in cards:
-        print(card)
+    for c in cards:
+        print(c)
 
     print("\n")
-    f = game.flush(cards)
 
-    if f != None:
-        for c in f:
+    if hand != None:
+        for c in hand:
             print(c)
+
+
+
+
+
 
 
 

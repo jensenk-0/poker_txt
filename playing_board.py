@@ -9,9 +9,9 @@ from constants import *
 
 
 class Playing_Board:
-    def __init__(self, pot: int, deck: list[Card]) -> None:
+    def __init__(self, deck: list[Card]) -> None:
         self.board: list[Card] = []
-        self.pot: int = pot
+        self.pot: int = 0
         self.deck: list[Card] = deck
 
     def playing_interface(self) -> None:
@@ -64,36 +64,52 @@ class Playing_Board:
 
         self.playing_interface()
 
-    def showdown(self):
-        pass
+    def showdown(self, players_in_game: list[Player]):
+        winning_hand = []
+        highest_card = Card(None, None)
+
+        for player in players_in_game:
+            cards = self.sort_cards(player.hole_cards)
+
+            winning_hand = self.straight(cards)
+            highest_card = self.find_highest_card(cards)
+
+            if winning_hand == None and highest_card.rank == "Ace":
+                cards = self.sort_cards(player.hole_cards, ace_low=True)
+                winning_hand = self.straight(cards)
+                highest_card = self.find_highest_card(cards, ace_low=True)
+
+        return highest_card
+
+
 
     def deal_hole_cards(self, players: list[Player]):
         for player in players:
             player.hole_cards = [self.deck.pop(0), self.deck.pop(1)]
 
-    def find_highest_card(self, cards: list[Card]):
+    def find_highest_card(self, cards: list[Card], ace_low=False) -> Card:
         max = 0
-        best_card = None
+        best_card: Card = Card(None, None)
         for card in cards:
-            if card.get_rank() > max:
-                max = card.get_rank()
+            if card.get_rank(ace_low) > max:
+                max = card.get_rank(ace_low)
                 best_card = card
 
         return best_card
 
-    def sort_cards(self, hole_cards: list[Card]):
+    def sort_cards(self, hole_cards: list[Card], ace_low=False):
         total_cards = hole_cards + self.board
         sorted_cards = []
 
         for i in range(7): #stored cards will always be length 7
             for card in total_cards:
-                if card == self.find_highest_card(total_cards):
+                if card == self.find_highest_card(total_cards, ace_low):
                     sorted_cards.append(card)
                     total_cards.remove(card)
 
         return sorted_cards
 
-    def flush(self, sorted_cards: list[Card]):
+    def flush(self, sorted_cards: list[Card]) -> list[Card] | None:
 
         checking_cards = sorted_cards.copy()
         flush: list[Card] = []
@@ -107,5 +123,26 @@ class Playing_Board:
 
                 if len(flush) == 5:
                     return flush
+
+        return None
+
+    def straight(self, sorted_cards: list[Card], ace_low=False) -> list[Card] | None:
+        straight: list[Card] = []
+
+        #the minus 4 is there because we are checking 5 cards at a time starting on the index of the for loop
+        for i in range(len(sorted_cards) - 4):
+            is_straight: bool = True
+            for j in range(i, i+5):
+                straight.append(sorted_cards[j])
+
+            for i in range(4):
+                if straight[i+1].get_rank(ace_low) != (straight[i].get_rank(ace_low) - 1):
+                    is_straight = False
+                    break
+
+            if is_straight:
+                return straight
+            else:
+                straight = []
 
         return None

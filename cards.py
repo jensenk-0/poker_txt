@@ -8,9 +8,12 @@ class Card:
         self.suit: str = suit
 
 
-    def get_rank(self):
+    def get_rank(self, ace_low=False):
         if self.rank == "Ace":
-            return ACE_VALUE_HIGH
+            if ace_low:
+                return ACE_VALUE_LOW
+            else:
+                return ACE_VALUE_HIGH
         elif self.rank == "King":
             return KING_VALUE
         elif self.rank == "Queen":
