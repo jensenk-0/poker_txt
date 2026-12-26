@@ -3,7 +3,8 @@
 from cards import Card
 
 class Player:
-    def __init__(self, money: int) -> None:
+    def __init__(self, name: str, money: int) -> None:
+        self.name = name
         self.money: int = money
         self.hole_cards: list[Card] = []
 

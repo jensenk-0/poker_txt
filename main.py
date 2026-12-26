@@ -1,3 +1,5 @@
+from inspect import CO_VARKEYWORDS
+
 from playing_board import Playing_Board
 from cards import Card
 from player import Player
@@ -7,7 +9,7 @@ deck = Deck()
 deck.create_deck()
 
 game = Playing_Board(deck.deck)
-player = Player(100)
+player = Player("player", 100)
 players = [player]
 
 def main():
@@ -16,21 +18,16 @@ def main():
     game.flop()
     game.turn()
     game.river()
-    game.board= [Card("4", "Hearts"), Card("5", "Spades"), Card("Ace", "Hearts"), Card("8", "Spades"), Card("Jack", "Hearts")]
-    player.hole_cards = [Card("3", "Diamonds"), Card("2", "Hearts")]
+    game.board = [Card("4", "Spades"), Card("5", "Hearts"), Card("2", "Clubs"), Card("8", "Diamonds"), Card("Jack", "Hearts")]
+    player.hole_cards = [Card("3", "Spades"), Card("9", "Spades")]
     game.playing_interface()
     player.turn()
-    cards = game.sort_cards(player.hole_cards,ace_low=True)
-    hand = game.straight(cards, ace_low=True)
+    print(game.showdown(players))
 
-    for c in cards:
-        print(c)
 
-    print("\n")
 
-    if hand != None:
-        for c in hand:
-            print(c)
+
+
 
 
 
