@@ -18,8 +18,8 @@ def main():
     game.flop()
     game.turn()
     game.river()
-    game.board = [Card("4", "Spades"), Card("5", "Hearts"), Card("2", "Clubs"), Card("8", "Diamonds"), Card("Jack", "Hearts")]
-    player.hole_cards = [Card("3", "Spades"), Card("9", "Spades")]
+    game.board = [Card("4", "Spades"), Card("8", "Hearts"), Card("7", "Clubs"), Card("8", "Spades"), Card("4", "Clubs")]
+    player.hole_cards = [Card("4", "Hearts"), Card("7", "Spades")]
     game.playing_interface()
     player.turn()
     print(game.showdown(players))

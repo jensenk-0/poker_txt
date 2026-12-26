@@ -74,7 +74,8 @@ class Playing_Board:
         winning_hand_highest_card: Card = Card("0", "None")
 
         for player in players_in_game:
-            player_hand = self.sort_cards(player.hole_cards, ace_low)
+            total_cards = player.hole_cards + self.board
+            player_hand = self.sort_cards(total_cards, ace_low)
             hand, type_of_hand, strength_of_hand, highest_card = self.find_strongest_hand(player_hand, ace_low)
 
             if strength_of_hand > winning_hand_strength:
@@ -110,8 +111,9 @@ class Playing_Board:
                         winning_hand = winner_tmp
                         check_high_card = False
 
-
-        return f"{winner} wins with {winning_hand_type} ({winning_hand})!"
+        for card in winning_hand:
+            print(card)
+        return f"{winner} wins with {winning_hand_type}!"
 
 
 
@@ -218,11 +220,10 @@ class Playing_Board:
 
         return best_card
 
-    def sort_cards(self, hole_cards: list[Card], ace_low=False):
-        total_cards = hole_cards + self.board
+    def sort_cards(self, total_cards: list[Card], ace_low=False):
         sorted_cards: list[Card] = []
 
-        for i in range(7): #stored cards will always be length 7
+        for i in range(len(total_cards)): #stored cards will always be length 7
             for card in total_cards:
                 if card == self.find_highest_card(total_cards, ace_low):
                     sorted_cards.append(card)
@@ -284,11 +285,22 @@ class Playing_Board:
                 return winning_hand
 
             elif len(tmp) <= 3 and len(tmp) > 1:
-                winning_hand += tmp
+                #makes sure 3 of a kind is always to the left of the list, eaiser for checking
+                tmp += winning_hand
+                winning_hand = tmp
                 for c in tmp:
-                    checking_cards.remove(c)
+                    if c in checking_cards:
+                        checking_cards.remove(c)
 
         if len(winning_hand) > 1:
+            if len(winning_hand) == 6:
+                winning_hand = self.sort_cards(winning_hand)
+                winning_hand = winning_hand[:4]
+            elif len(winning_hand) == 7:
+                three_of_a_kind = winning_hand[:3]
+                winning_hand = self.sort_cards(winning_hand[3:])
+                winning_hand = three_of_a_kind + winning_hand
+
             return winning_hand
         else:
             return None
