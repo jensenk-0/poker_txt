@@ -284,13 +284,16 @@ class Playing_Board:
                 winning_hand = tmp
                 return winning_hand
 
-            elif len(tmp) <= 3 and len(tmp) > 1:
+            elif len(tmp) == 3:
                 #makes sure 3 of a kind is always to the left of the list, eaiser for checking
-                tmp += winning_hand
-                winning_hand = tmp
-                for c in tmp:
-                    if c in checking_cards:
-                        checking_cards.remove(c)
+                winning_hand = tmp + winning_hand
+
+            elif len(tmp) == 2:
+                winning_hand += tmp
+
+            for c in tmp:
+                if c in checking_cards:
+                    checking_cards.remove(c)
 
         if len(winning_hand) > 1:
             if len(winning_hand) == 6:
@@ -298,8 +301,15 @@ class Playing_Board:
                 winning_hand = winning_hand[:4]
             elif len(winning_hand) == 7:
                 three_of_a_kind = winning_hand[:3]
-                winning_hand = self.sort_cards(winning_hand[3:])
-                winning_hand = three_of_a_kind + winning_hand
+                for c in three_of_a_kind:
+                    print(c)
+                print("\n")
+                hand = self.sort_cards(winning_hand[3:])[:2]
+                for c in hand:
+                    print(c)
+                print("\n")
+
+                winning_hand = three_of_a_kind + hand
 
             return winning_hand
         else:
