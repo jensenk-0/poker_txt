@@ -1,5 +1,4 @@
 
-
 from cards import Card
 
 class Player:
@@ -22,6 +21,3 @@ class Player:
     def print_hole_cards(self):
         for card in self.hole_cards:
             print(card)
-
-    def call(self):
-        pass
