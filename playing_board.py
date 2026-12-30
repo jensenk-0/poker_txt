@@ -2,6 +2,7 @@ from check_hand import find_strongest_hand, sort_cards
 from cards import Card
 from player import Player
 from constants import *
+from bots import Bot
 
 
 
@@ -20,6 +21,8 @@ class Playing_Board:
         print("___________________________")
         print(f"Board: {self.print_board()}")
         print("\n")
+        print(f"highest bet: {self.highest_bet}")
+        print("\n")
         print(f"Pot: {self.pot}")
         print("___________________________")
         print("___________________________")
@@ -34,12 +37,10 @@ class Playing_Board:
 
         return board_str
 
-    def start_round(self, player_high, player_low, high, low):
-        print("\n")
-        print("starting round")
+    def intiial_bets(self, player_high, player_low, high, low):
+
 
         self.high_bind = high
-        self.highest_bet = high
         self.low_bind = low
 
         if player_high.money < self.high_bind:
@@ -56,11 +57,33 @@ class Playing_Board:
             self.pot += low
             player_low.money -= low
 
+        print(f"{player_high.name} has placed high blind of {high}")
+        print(f"{player_low.name} has placed low blind of {low}")
 
-        self.playing_interface()
+    def start_round(self):
+        self.board = []
+        print("players: ")
+        for player in self.players:
+            print(f"{player.name} ")
+
+        self.player_turns(self.players)
+
+    def player_turns(self, players_in_game: list[Player]):
+        for player in players_in_game:
+            valid_choice = False
+            while not valid_choice:
+                try:
+                    self.playing_interface()
+                    turn = player.turn()
+                    self.handle_player_action(player, turn[0], turn[1])
+                    valid_choice = True
+                except ValueError as e:
+                    valid_choice = False
+                    print(e)
+                    print("\n")
 
 
-    def handle_player_action(self, player: Player, player_choice: str, raise_bet: int=0):
+    def handle_player_action(self, player: Player | Bot, player_choice: str, raise_bet: int=0):
         if player_choice == "call":
 
             if player.money < self.highest_bet:
@@ -81,6 +104,8 @@ class Playing_Board:
         else:
             raise ValueError("invalid choice")
 
+        print(f"{player.name} choice was {player_choice}")
+
 
     def flop(self) -> None:
         self.highest_bet = 0
@@ -89,7 +114,7 @@ class Playing_Board:
 
         print("\n")
         print("Flop")
-        self.playing_interface()
+        self.player_turns(self.players)
 
     def turn(self):
         self.highest_bet = 0
@@ -99,7 +124,7 @@ class Playing_Board:
         print("\n")
         print("Turn")
 
-        self.playing_interface()
+        self.player_turns(self.players)
 
     def river(self):
         self.highest_bet = 0
@@ -109,12 +134,11 @@ class Playing_Board:
         print("\n")
         print("River")
 
-        self.playing_interface()
+        self.player_turns(self.players)
 
 
     def showdown(self, ace_low=False):
         winner: str = ""
-
         winning_hand: list[Card] = []
         winning_hand_strength: int = 0
         winning_hand_type: str = ""
@@ -125,38 +149,14 @@ class Playing_Board:
             player_hand = sort_cards(total_cards, ace_low)
             hand, type_of_hand, strength_of_hand, highest_card = find_strongest_hand(player_hand, ace_low)
 
-            if strength_of_hand > winning_hand_strength:
+            if strength_of_hand > winning_hand_strength or (strength_of_hand == winning_hand_strength and highest_card.get_rank() > winning_hand_highest_card.get_rank()):
                 winner = player.name
                 winning_hand = hand
                 winning_hand_strength = strength_of_hand
                 winning_hand_type = type_of_hand
                 winning_hand_highest_card = highest_card
 
-            elif strength_of_hand == winning_hand_strength:
-                check_high_card = True
-                winner_tmp = winning_hand.copy()
-                challenger_tmp = hand.copy()
 
-                while check_high_card:
-                    if highest_card.get_rank(ace_low) > winning_hand_highest_card.get_rank(ace_low):
-
-                        hand = challenger_tmp
-                        winning_hand = winner_tmp
-
-                        winner = player.name
-                        winning_hand = hand
-                        winning_hand_strength = strength_of_hand
-                        winning_hand_type = type_of_hand
-                        winning_hand_highest_card = highest_card
-                        check_high_card = False
-
-                    elif highest_card.get_rank(ace_low) == winning_hand_highest_card.get_rank(ace_low):
-                        hand.remove(highest_card)
-                        winning_hand.remove(winning_hand_highest_card)
-                    else:
-                        hand = challenger_tmp
-                        winning_hand = winner_tmp
-                        check_high_card = False
 
         for card in winning_hand:
             print(card)

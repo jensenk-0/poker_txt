@@ -8,6 +8,8 @@ class Player:
         self.hole_cards: list[Card] = []
 
     def turn(self) -> tuple[str, int]:
+        print(f"It is {self.name}'s turn")
+        print("\n")
         print(f"Hole cards: ")
         self.print_hole_cards()
         print("\n")
