@@ -6,12 +6,14 @@ from constants import *
 
 
 class Playing_Board:
-    def __init__(self, deck: list[Card]) -> None:
+    def __init__(self, deck: list[Card], players: list[Player]) -> None:
+        self.deck: list[Card] = deck
+        self.players = players
         self.board: list[Card] = []
         self.pot: int = 0
-        self.deck: list[Card] = deck
         self.high_bind = 0
         self.low_bind = 0
+        self.highest_bet = 0
 
     def playing_interface(self) -> None:
         print("___________________________")
@@ -32,12 +34,56 @@ class Playing_Board:
 
         return board_str
 
-    def start_round(self):
+    def start_round(self, player_high, player_low, high, low):
         print("\n")
         print("starting round")
+
+        self.high_bind = high
+        self.highest_bet = high
+        self.low_bind = low
+
+        if player_high.money < self.high_bind:
+            self.pot += player_high.money
+            player_high.money = 0
+        else:
+            self.pot += high
+            player_high.money -= high
+
+        if player_low.money < self.low_bind:
+            self.pot += player_low.money
+            player_low.money = 0
+        else:
+            self.pot += low
+            player_low.money -= low
+
+
         self.playing_interface()
 
+
+    def handle_player_action(self, player: Player, player_choice: str, raise_bet: int=0):
+        if player_choice == "call":
+
+            if player.money < self.highest_bet:
+                self.pot += player.money
+                player.money = 0
+            else:
+                player.money -= self.highest_bet
+                self.pot += self.highest_bet
+
+        elif player_choice == "raise" and player.money >= raise_bet:
+            player.money -= raise_bet
+            self.highest_bet = raise_bet
+            self.pot += self.highest_bet
+
+        elif player_choice == "fold":
+            self.players.remove(player)
+
+        else:
+            raise ValueError("invalid choice")
+
+
     def flop(self) -> None:
+        self.highest_bet = 0
         self.deck.pop(0) # burns the top card
         self.board = [self.deck.pop(0), self.deck.pop(1), self.deck.pop(2)]
 
@@ -46,6 +92,7 @@ class Playing_Board:
         self.playing_interface()
 
     def turn(self):
+        self.highest_bet = 0
         self.deck.pop(0) # burns the top card
         self.board += [self.deck.pop(0)]
 
@@ -55,6 +102,7 @@ class Playing_Board:
         self.playing_interface()
 
     def river(self):
+        self.highest_bet = 0
         self.deck.pop(0) # burns the top card
         self.board += [self.deck.pop(0)]
 
@@ -64,7 +112,7 @@ class Playing_Board:
         self.playing_interface()
 
 
-    def showdown(self, players_in_game: list[Player], ace_low=False):
+    def showdown(self, ace_low=False):
         winner: str = ""
 
         winning_hand: list[Card] = []
@@ -72,7 +120,7 @@ class Playing_Board:
         winning_hand_type: str = ""
         winning_hand_highest_card: Card = Card("0", "None")
 
-        for player in players_in_game:
+        for player in self.players:
             total_cards = player.hole_cards + self.board
             player_hand = sort_cards(total_cards, ace_low)
             hand, type_of_hand, strength_of_hand, highest_card = find_strongest_hand(player_hand, ace_low)
@@ -115,6 +163,6 @@ class Playing_Board:
         return f"{winner} wins with {winning_hand_type}!"
 
 
-    def deal_hole_cards(self, players: list[Player]) -> None:
-        for player in players:
+    def deal_hole_cards(self) -> None:
+        for player in self.players:
             player.hole_cards = [self.deck.pop(0), self.deck.pop(1)]

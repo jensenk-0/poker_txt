@@ -1,3 +1,4 @@
+
 from cards import Card
 from constants import *
 
@@ -106,6 +107,37 @@ def sort_cards(total_cards: list[Card], ace_low=False):
 
     return sorted_cards
 
+def remove_duplicate_cards(sorted_cards: list[Card], rank_or_suit: str):
+    removed_dup_cards: list[Card] = []
+    if rank_or_suit == "rank":
+        for card in sorted_cards:
+            dup = False
+
+            for c in removed_dup_cards:
+                if c.rank == card.rank:
+                    dup = True
+
+            if dup:
+                continue
+            else:
+                removed_dup_cards.append(card)
+
+
+    elif rank_or_suit == "suit":
+        for card in sorted_cards:
+            dup = False
+            for c in removed_dup_cards:
+                if c.suit == card.suit:
+                    dup = True
+            if dup:
+                continue
+            else:
+                removed_dup_cards.append(card)
+    else:
+        raise ValueError("invalid argument")
+
+    return removed_dup_cards
+
 def flush(sorted_cards: list[Card]) -> list[Card] | None:
     for suit in SUITS:
         flush: list[Card] = []
@@ -118,12 +150,16 @@ def flush(sorted_cards: list[Card]) -> list[Card] | None:
 
 def straight(sorted_cards: list[Card], ace_low=False) -> list[Card] | None:
     straight: list[Card] = []
+    check_cards = remove_duplicate_cards(sorted_cards, "rank")
+
+    if len(check_cards) < 5:
+        return None
 
     #the minus 4 is there because we are checking 5 cards at a time starting on the index of the for loop
-    for i in range(len(sorted_cards) - 4):
+    for i in range(len(check_cards) - 4):
         is_straight: bool = True
         for j in range(i, i+5):
-            straight.append(sorted_cards[j])
+            straight.append(check_cards[j])
 
         for i in range(4):
             if straight[i+1].get_rank(ace_low) != (straight[i].get_rank(ace_low) - 1):
